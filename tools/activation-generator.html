@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GhostRoute GPS — Offline Activation Generator</title>
+  <style>
+    :root {
+      --bg: #0b1017;
+      --surface: #121923;
+      --surface-alt: #1b2533;
+      --border: #2d3b4e;
+      --primary: #00bfa5;
+      --primary-hover: #00d8bb;
+      --text: #e9f0f8;
+      --muted: #9fb0c4;
+      --danger: #ff5252;
+      --success: #00e676;
+      --radius: 14px;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #132533 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 14px rgba(0, 191, 165, 0.7);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .lang-toggle {
+      display: flex;
+      gap: 6px;
+    }
+
+    button {
+      font-family: var(--sans);
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover {
+      border-color: var(--primary);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #061317;
+      border-color: var(--primary);
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: rgba(255, 82, 82, 0.35);
+    }
+
+    button.active-lang {
+      background: rgba(0, 191, 165, 0.18);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input.mono {
+      font-family: var(--mono);
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .result-box {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(0, 191, 165, 0.11);
+      border: 1px solid rgba(0, 191, 165, 0.45);
+      border-radius: 12px;
+    }
+
+    .result-box.visible {
+      display: flex;
+    }
+
+    .activation-code {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--success);
+      direction: ltr;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .toast {
+      font-size: 0.84rem;
+      color: var(--success);
+      min-height: 1.1em;
+    }
+
+    .db-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .db-search {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: start;
+      border-bottom: 1px solid rgba(45, 59, 78, 0.55);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    td.mono {
+      font-family: var(--mono);
+      direction: ltr;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .empty-db {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="dot"></div>
+        <div>
+          <h1 id="t-title">GhostRoute GPS — Activation Key Generator</h1>
+          <p class="subtitle" id="t-subtitle">Offline standalone keygen & local activation ledger (not compiled in APK)</p>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button id="btn-lang-en" class="active-lang" type="button" onclick="setLanguage('en')">English</button>
+        <button id="btn-lang-fa" type="button" onclick="setLanguage('fa')">فارسی</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2 class="card-title" id="t-gen-title">Generate Device Activation Code</h2>
+      <div class="form-grid">
+        <div>
+          <label for="request-code-input" id="t-req-label">Device Request Code (from app)</label>
+          <input id="request-code-input" class="mono" type="text" placeholder="GR-A4F9C21B-8472910412" autocomplete="off" />
+        </div>
+        <div>
+          <label for="note-input" id="t-note-label">Device / Owner Note (optional)</label>
+          <input id="note-input" type="text" placeholder="Pixel 8 / QA Device #1" />
+        </div>
+      </div>
+
+      <div id="error-msg" class="error-msg"></div>
+
+      <div class="actions-row">
+        <button id="t-btn-generate" class="primary" type="button" onclick="handleGenerate()">Generate & Save Activation Code</button>
+        <span id="toast-msg" class="toast"></span>
+      </div>
+
+      <div id="result-box" class="result-box">
+        <div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;" id="t-act-label">Activation Code</div>
+          <div id="activation-output" class="activation-code">----</div>
+        </div>
+        <button id="t-btn-copy" type="button" onclick="copyCurrentActivation()">Copy Code</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="db-toolbar">
+        <h2 class="card-title" id="t-db-title">Saved Activation Database (<span id="db-count">0</span>)</h2>
+        <div class="actions-row">
+          <button id="t-btn-export-json" type="button" onclick="exportDatabaseJson()">Export JSON</button>
+          <button id="t-btn-export-csv" type="button" onclick="exportDatabaseCsv()">Export CSV</button>
+          <button id="t-btn-clear" class="danger" type="button" onclick="clearDatabase()">Clear All</button>
+        </div>
+      </div>
+
+      <input id="db-search" class="db-search" type="text" placeholder="Search by request code, activation code, or note…" oninput="renderDatabase()" />
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="t-col-date">Date</th>
+              <th id="t-col-note">Note</th>
+              <th id="t-col-req">Request Code</th>
+              <th id="t-col-act">Activation Code</th>
+              <th id="t-col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="db-tbody"></tbody>
+        </table>
+        <div id="db-empty" class="empty-db">No activation codes generated yet.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Shared secret matching RegistrationCrypto.kt byte-for-byte
+    const SHARED_SECRET = "GhostRoute-GPS::2026::OfflineActivation#Key!94";
+    const DB_STORAGE_KEY = "ghostroute_activation_db_v1";
+
+    const I18N = {
+      en: {
+        dir: "ltr",
+        title: "GhostRoute GPS — Activation Key Generator",
+        subtitle: "Offline standalone keygen & local activation ledger (not compiled in APK)",
+        genTitle: "Generate Device Activation Code",
+        reqLabel: "Device Request Code (from app)",
+        noteLabel: "Device / Owner Note (optional)",
+        notePlaceholder: "Pixel 8 / QA Device #1",
+        btnGenerate: "Generate & Save Activation Code",
+        actLabel: "Activation Code",
+        btnCopy: "Copy Code",
+        dbTitle: "Saved Activation Database",
+        btnExportJson: "Export JSON",
+        btnExportCsv: "Export CSV",
+        btnClear: "Clear All",
+        searchPlaceholder: "Search by request code, activation code, or note…",
+        colDate: "Date",
+        colNote: "Note",
+        colReq: "Request Code",
+        colAct: "Activation Code",
+        colActions: "Actions",
+        emptyDb: "No activation codes generated yet.",
+        errEmpty: "Please enter the Device Request Code extracted from the phone.",
+        errFormat: "Invalid Request Code format. Expected GR-XXXXXXXX-NNNNNNNNNN.",
+        copied: "Copied to clipboard!",
+        generatedSaved: "Activation code generated & saved to local database.",
+        confirmClear: "Delete all saved activation records from this browser database?",
+        rowCopy: "Copy",
+        rowDelete: "Delete"
+      },
+      fa: {
+        dir: "rtl",
+        title: "GhostRoute GPS — مولد کد فعال‌سازی آفلاین",
+        subtitle: "ابزار مستقل تولید کد فعال‌سازی و پایگاه‌داده محلی (خارج از فایل APK)",
+        genTitle: "تولید کد فعال‌سازی دستگاه",
+        reqLabel: "کد درخواست استخراج‌شده از گوشی",
+        noteLabel: "توضیح دستگاه / کاربر (اختیاری)",
+        notePlaceholder: "مثال: گوشی شیائومی - کاربر ۱",
+        btnGenerate: "تولید و ذخیره کد فعال‌سازی",
+        actLabel: "کد فعال‌سازی نهایی (Activation Code)",
+        btnCopy: "کپی کد",
+        dbTitle: "پایگاه‌داده کدهای ذخیره‌شده",
+        btnExportJson: "خروجی JSON",
+        btnExportCsv: "خروجی CSV",
+        btnClear: "پاک کردن همه",
+        searchPlaceholder: "جستجو بر اساس کد دستگاه، کد فعال‌سازی یا توضیح…",
+        colDate: "تاریخ",
+        colNote: "توضیح",
+        colReq: "کد درخواست",
+        colAct: "کد فعال‌سازی",
+        colActions: "عملیات",
+        emptyDb: "هنوز هیچ کدی تولید و ذخیره نشده است.",
+        errEmpty: "لطفاً ابتدا کد دریافت‌شده از گوشی را وارد کنید.",
+        errFormat: "فرمت کد نامعتبر است. فرمت صحیح شبیه GR-XXXXXXXX-NNNNNNNNNN است.",
+        copied: "در حافظه کپی شد!",
+        generatedSaved: "کد فعال‌سازی تولید و در پایگاه‌داده ذخیره شد.",
+        confirmClear: "آیا از حذف تمام رکوردهای ذخیره‌شده مطمئن هستید؟",
+        rowCopy: "کپی",
+        rowDelete: "حذف"
+      }
+    };
+
+    let currentLang = "en";
+    let currentActivationCode = "";
+
+    // Pure-JS UTF-8 + SHA-256 + HMAC-SHA256 (works 100% offline even on file:// URLs)
+    function utf8Bytes(str) {
+      const bytes = [];
+      for (let i = 0; i < str.length; i++) {
+        let code = str.charCodeAt(i);
+        if (code < 0x80) {
+          bytes.push(code);
+        } else if (code < 0x800) {
+          bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+        } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+          const next = str.charCodeAt(++i);
+          const cp = 0x10000 + (((code & 0x3ff) << 10) | (next & 0x3ff));
+          bytes.push(
+            0xf0 | (cp >> 18),
+            0x80 | ((cp >> 12) & 0x3f),
+            0x80 | ((cp >> 6) & 0x3f),
+            0x80 | (cp & 0x3f)
+          );
+        } else {
+          bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+        }
+      }
+      return new Uint8Array(bytes);
+    }
+
+    const SHA256_K = new Uint32Array([
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ]);
+
+    function rotr(x, n) {
+      return (x >>> n) | (x << (32 - n));
+    }
+
+    function sha256(data) {
+      const bitLen = data.length * 8;
+      const paddedLen = Math.ceil((data.length + 9) / 64) * 64;
+      const padded = new Uint8Array(paddedLen);
+      padded.set(data);
+      padded[data.length] = 0x80;
+      const hi = Math.floor(bitLen / 0x100000000);
+      const lo = bitLen >>> 0;
+      const view = new DataView(padded.buffer);
+      view.setUint32(paddedLen - 8, hi, false);
+      view.setUint32(paddedLen - 4, lo, false);
+
+      let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+      let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+      const w = new Uint32Array(64);
+
+      for (let offset = 0; offset < paddedLen; offset += 64) {
+        for (let i = 0; i < 16; i++) {
+          w[i] = view.getUint32(offset + i * 4, false);
+        }
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+
+        let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ ((~e) & g);
+          const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+
+        h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+        h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+      }
+
+      const out = new Uint8Array(32);
+      const outView = new DataView(out.buffer);
+      [h0, h1, h2, h3, h4, h5, h6, h7].forEach((val, idx) => outView.setUint32(idx * 4, val, false));
+      return out;
+    }
+
+    function hmacSha256(keyBytes, messageBytes) {
+      const blockSize = 64;
+      let k = keyBytes.length > blockSize ? sha256(keyBytes) : keyBytes;
+      const paddedKey = new Uint8Array(blockSize);
+      paddedKey.set(k);
+
+      const oPad = new Uint8Array(blockSize);
+      const iPad = new Uint8Array(blockSize);
+      for (let i = 0; i < blockSize; i++) {
+        oPad[i] = paddedKey[i] ^ 0x5c;
+        iPad[i] = paddedKey[i] ^ 0x36;
+      }
+
+      const inner = new Uint8Array(blockSize + messageBytes.length);
+      inner.set(iPad);
+      inner.set(messageBytes, blockSize);
+      const innerHash = sha256(inner);
+
+      const outer = new Uint8Array(blockSize + innerHash.length);
+      outer.set(oPad);
+      outer.set(innerHash, blockSize);
+      return sha256(outer);
+    }
+
+    function computeActivationCode(requestCode) {
+      const normalized = requestCode.trim().toUpperCase();
+      const digest = hmacSha256(utf8Bytes(SHARED_SECRET), utf8Bytes(normalized));
+      let hex = "";
+      for (let i = 0; i < 8; i++) {
+        hex += digest[i].toString(16).padStart(2, "0").toUpperCase();
+      }
+      return hex.match(/.{1,4}/g).join("-");
+    }
+
+    // Local Browser Database (localStorage)
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(DB_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDb(records) {
+      try {
+        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-msg");
+      el.textContent = msg;
+      setTimeout(() => {
+        if (el.textContent === msg) el.textContent = "";
+      }, 3000);
+    }
+
+    function handleGenerate() {
+      const t = I18N[currentLang];
+      const reqInput = document.getElementById("request-code-input");
+      const noteInput = document.getElementById("note-input");
+      const errEl = document.getElementById("error-msg");
+
+      const reqCode = reqInput.value.trim().toUpperCase();
+      const note = noteInput.value.trim();
+
+      errEl.classList.remove("visible");
+      if (!reqCode) {
+        errEl.textContent = t.errEmpty;
+        errEl.classList.add("visible");
+        return;
+      }
+      if (!/^GR-[A-Z0-9]{6,12}-\d{6,16}$/.test(reqCode)) {
+        errEl.textContent = t.errFormat;
+        errEl.classList.add("visible");
+        return;
+      }
+
+      const activationCode = computeActivationCode(reqCode);
+      currentActivationCode = activationCode;
+
+      document.getElementById("activation-output").textContent = activationCode;
+      document.getElementById("result-box").classList.add("visible");
+
+      const db = loadDb();
+      const existingIdx = db.findIndex(r => r.requestCode === reqCode);
+      const entry = {
+        id: existingIdx >= 0 ? db[existingIdx].id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        timestamp: new Date().toISOString(),
+        note: note || (existingIdx >= 0 ? db[existingIdx].note : ""),
+        requestCode: reqCode,
+        activationCode: activationCode
+      };
+
+      if (existingIdx >= 0) {
+        db.splice(existingIdx, 1);
+      }
+      db.unshift(entry);
+      saveDb(db);
+      renderDatabase();
+      showToast(t.generatedSaved);
+    }
+
+    function copyText(text) {
+      const t = I18N[currentLang];
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(t.copied)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(I18N[currentLang].copied);
+    }
+
+    function copyCurrentActivation() {
+      if (currentActivationCode) copyText(currentActivationCode);
+    }
+
+    function deleteRecord(id) {
+      const db = loadDb().filter(r => r.id !== id);
+      saveDb(db);
+      renderDatabase();
+    }
+
+    function clearDatabase() {
+      if (confirm(I18N[currentLang].confirmClear)) {
+        saveDb([]);
+        renderDatabase();
+      }
+    }
+
+    function exportDatabaseJson() {
+      const db = loadDb();
+      downloadFile("ghostroute-activations.json", JSON.stringify(db, null, 2), "application/json");
+    }
+
+    function exportDatabaseCsv() {
+      const db = loadDb();
+      const header = "timestamp,note,requestCode,activationCode\n";
+      const rows = db.map(r =>
+        [r.timestamp, r.note || "", r.requestCode, r.activationCode]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`)
+          .join(",")
+      ).join("\n");
+      downloadFile("ghostroute-activations.csv", header + rows, "text/csv;charset=utf-8");
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderDatabase() {
+      const t = I18N[currentLang];
+      const q = (document.getElementById("db-search").value || "").trim().toLowerCase();
+      const db = loadDb();
+      const filtered = q
+        ? db.filter(r =>
+            r.requestCode.toLowerCase().includes(q) ||
+            r.activationCode.toLowerCase().includes(q) ||
+            (r.note || "").toLowerCase().includes(q)
+          )
+        : db;
+
+      document.getElementById("db-count").textContent = db.length;
+      const tbody = document.getElementById("db-tbody");
+      const emptyEl = document.getElementById("db-empty");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyEl.style.display = "block";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      tbody.innerHTML = filtered.map(rec => {
+        const formattedDate = new Date(rec.timestamp).toLocaleString(currentLang === "fa" ? "fa-IR" : "en-US");
+        return `
+          <tr>
+            <td>${escapeHtml(formattedDate)}</td>
+            <td>${escapeHtml(rec.note || "—")}</td>
+            <td class="mono">${escapeHtml(rec.requestCode)}</td>
+            <td class="mono" style="color:var(--success);font-weight:700;">${escapeHtml(rec.activationCode)}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" onclick="copyText('${escapeHtml(rec.activationCode)}')">${t.rowCopy}</button>
+              <button type="button" class="danger" onclick="deleteRecord('${escapeHtml(rec.id)}')">${t.rowDelete}</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      document.getElementById("btn-lang-en").classList.toggle("active-lang", lang === "en");
+      document.getElementById("btn-lang-fa").classList.toggle("active-lang", lang === "fa");
+
+      document.getElementById("t-title").textContent = t.title;
+      document.getElementById("t-subtitle").textContent = t.subtitle;
+      document.getElementById("t-gen-title").textContent = t.genTitle;
+      document.getElementById("t-req-label").textContent = t.reqLabel;
+      document.getElementById("t-note-label").textContent = t.noteLabel;
+      document.getElementById("note-input").placeholder = t.notePlaceholder;
+      document.getElementById("t-btn-generate").textContent = t.btnGenerate;
+      document.getElementById("t-act-label").textContent = t.actLabel;
+      document.getElementById("t-btn-copy").textContent = t.btnCopy;
+      document.getElementById("t-db-title").childNodes[0].nodeValue = t.dbTitle + " (";
+      document.getElementById("t-btn-export-json").textContent = t.btnExportJson;
+      document.getElementById("t-btn-export-csv").textContent = t.btnExportCsv;
+      document.getElementById("t-btn-clear").textContent = t.btnClear;
+      document.getElementById("db-search").placeholder = t.searchPlaceholder;
+      document.getElementById("t-col-date").textContent = t.colDate;
+      document.getElementById("t-col-note").textContent = t.colNote;
+      document.getElementById("t-col-req").textContent = t.colReq;
+      document.getElementById("t-col-act").textContent = t.colAct;
+      document.getElementById("t-col-actions").textContent = t.colActions;
+      document.getElementById("db-empty").textContent = t.emptyDb;
+
+      renderDatabase();
+    }
+
+    setLanguage("en");
+  </script>
+</body>
+</html>

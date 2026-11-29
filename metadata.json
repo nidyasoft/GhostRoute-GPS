@@ -1,0 +1,6 @@
+{
+  "name": "GhostRoute GPS",
+  "description": "Rootless native Android GPS location and route simulator with OSMDroid mapping, OSRM/OpenRouteService road routing, GPX import, saved routes, bilingual EN/FA RTL interface, and customizable themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">GhostRoute GPS</string>
+    <string name="notification_channel_name">Mock Location Simulation</string>
+    <string name="notification_channel_description">Shows ongoing GPS route simulation telemetry and controls</string>
+</resources>

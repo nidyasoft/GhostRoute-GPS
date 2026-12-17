@@ -9,11 +9,11 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "ir.yektap.epicghostgps"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.ghostroutegps.k7m2px"
+    applicationId = "epicghostgps.yektap.ir"
     minSdk = 24
     targetSdk = 36
     versionCode = 1
@@ -127,6 +127,8 @@ dependencies {
   // implementation(libs.play.services.location)
   implementation(libs.retrofit)
   implementation(libs.osmdroid.android)
+  implementation(libs.cafebazaar.poolakey)
+  implementation(libs.google.tink.android)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)

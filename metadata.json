@@ -1,6 +1,6 @@
 {
-  "name": "GhostRoute GPS",
-  "description": "Rootless native Android GPS location and route simulator with OSMDroid mapping, OSRM/OpenRouteService road routing, GPX import, saved routes, bilingual EN/FA RTL interface, and customizable themes.",
+  "name": "Epic Ghost GPS",
+  "description": "Rootless Android GPS location and route simulator (epicghostgps.yektap.ir) with OSMDroid mapping, OSRM/OpenRouteService routing, GPX import, Cafe Bazaar Poolakey billing, and bilingual EN/FA RTL interface.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Speed
@@ -37,6 +39,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +59,7 @@ import ir.yektap.epicghostgps.model.SimulationState
 import ir.yektap.epicghostgps.model.SimulationStatus
 import ir.yektap.epicghostgps.ui.theme.JetBrainsMonoFontFamily
 import ir.yektap.epicghostgps.ui.theme.LocalGhostRouteStyle
+import ir.yektap.epicghostgps.ui.theme.LocalResponsiveMetrics
 import ir.yektap.epicghostgps.ui.theme.PinEndRed
 import ir.yektap.epicghostgps.ui.theme.StatusErrorColor
 import ir.yektap.epicghostgps.ui.theme.StatusMovingColor
@@ -72,7 +79,11 @@ fun SimulationHud(
   modifier: Modifier = Modifier,
 ) {
   val style = LocalGhostRouteStyle.current
+  val metrics = LocalResponsiveMetrics.current
   val strings = style.strings
+  var detailsExpanded by remember(metrics.compactHudByDefault) {
+    mutableStateOf(!metrics.compactHudByDefault)
+  }
 
   AnimatedVisibility(
     visible = visible,
@@ -221,6 +232,22 @@ fun SimulationHud(
                 tint = PinEndRed,
               )
             }
+            if (metrics.compactHudByDefault) {
+              IconButton(
+                onClick = { detailsExpanded = !detailsExpanded },
+                modifier =
+                  Modifier.minimumInteractiveComponentSize().testTag("hud_expand_toggle_button"),
+              ) {
+                Icon(
+                  imageVector =
+                    if (detailsExpanded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess,
+                  contentDescription =
+                    if (detailsExpanded) strings.hudDetailsCollapseLabel
+                    else strings.hudDetailsExpandLabel,
+                  tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
           }
         }
 
@@ -236,32 +263,42 @@ fun SimulationHud(
           )
         }
 
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-          HudMetricItem(
-            label = strings.speedLabel,
-            value = formatSpeed(simulationState.currentSpeedKmh, settings.distanceUnit, strings),
-          )
-          HudMetricItem(
-            label = strings.progressLabel,
-            value = "${simulationState.progressPercent.roundToInt()}%",
-          )
-          HudMetricItem(
-            label = strings.traveledLabel,
-            value =
-              formatDistance(simulationState.traveledDistanceMeters, settings.distanceUnit, strings),
-          )
-          HudMetricItem(
-            label = strings.remainingLabel,
-            value =
-              formatDistance(simulationState.remainingDistanceMeters, settings.distanceUnit, strings),
-          )
-        }
+        AnimatedVisibility(visible = detailsExpanded || !metrics.compactHudByDefault) {
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              HudMetricItem(
+                label = strings.speedLabel,
+                value = formatSpeed(simulationState.currentSpeedKmh, settings.distanceUnit, strings),
+              )
+              HudMetricItem(
+                label = strings.progressLabel,
+                value = "${simulationState.progressPercent.roundToInt()}%",
+              )
+              HudMetricItem(
+                label = strings.traveledLabel,
+                value =
+                  formatDistance(
+                    simulationState.traveledDistanceMeters,
+                    settings.distanceUnit,
+                    strings,
+                  ),
+              )
+              HudMetricItem(
+                label = strings.remainingLabel,
+                value =
+                  formatDistance(
+                    simulationState.remainingDistanceMeters,
+                    settings.distanceUnit,
+                    strings,
+                  ),
+              )
+            }
 
-        if (simulationState.currentMode != SimulationMode.SINGLE_POINT) {
-          Row(
+            if (simulationState.currentMode != SimulationMode.SINGLE_POINT) {
+              Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -317,6 +354,8 @@ fun SimulationHud(
                   ),
                 color = MaterialTheme.colorScheme.onSurface,
               )
+            }
+              }
             }
           }
         }

@@ -57,6 +57,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ir.yektap.epicghostgps.billing.EntitlementTier
+import ir.yektap.epicghostgps.billing.JalaliDateFormatter
 import ir.yektap.epicghostgps.billing.ProFeatureGate
 import ir.yektap.epicghostgps.i18n.formatDistance
 import ir.yektap.epicghostgps.model.MapInteractionMode
@@ -76,6 +78,9 @@ import ir.yektap.epicghostgps.ui.components.SimulationHud
 import ir.yektap.epicghostgps.ui.components.WaypointEditorDialog
 import ir.yektap.epicghostgps.ui.theme.JetBrainsMonoFontFamily
 import ir.yektap.epicghostgps.ui.theme.LocalGhostRouteStyle
+import ir.yektap.epicghostgps.ui.theme.LocalResponsiveMetrics
+import ir.yektap.epicghostgps.ui.theme.StatusMovingColor
+import ir.yektap.epicghostgps.ui.theme.StatusWaitingColor
 
 private enum class PendingPermissionTarget {
   MY_LOCATION,
@@ -92,6 +97,7 @@ fun MainMapScreen(
 ) {
   val context = LocalContext.current
   val style = LocalGhostRouteStyle.current
+  val metrics = LocalResponsiveMetrics.current
   val strings = style.strings
 
   val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -210,6 +216,94 @@ fun MainMapScreen(
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
+        val topBarSubtitle =
+          if (activeRoute.points.isEmpty()) {
+            if (interactionMode == MapInteractionMode.ADD_POINT) strings.mapHintAddActive
+            else strings.mapHintLongPress
+          } else {
+            val routingLabel =
+              when (routingStatus) {
+                RoutingStatus.ROUTING -> strings.routingSnapping
+                RoutingStatus.ORS_SNAP -> strings.routingOrs
+                RoutingStatus.OSRM_SNAP -> strings.routingOsrm
+                RoutingStatus.OFFLINE_FALLBACK -> strings.routingOfflineFallback
+                else -> strings.routingStraight
+              }
+            val dist =
+              formatDistance(activeRoute.totalDistanceMeters, settings.distanceUnit, strings)
+            "$routingLabel • ${activeRoute.points.size} • $dist"
+          }
+
+        val actionIcons: @Composable () -> Unit = {
+          IconButton(
+            onClick = { showSaveRouteDialog = true },
+            enabled = activeRoute.points.isNotEmpty(),
+            modifier =
+              Modifier.minimumInteractiveComponentSize()
+                .size(48.dp)
+                .testTag("top_save_route_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Filled.Save,
+              contentDescription = strings.toolSaveRoute,
+              tint =
+                if (activeRoute.points.isNotEmpty()) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+            )
+          }
+          IconButton(
+            onClick = {
+              if (!hasPro) {
+                viewModel.requestPaywall(ProFeatureGate.GPX_PLAYBACK)
+              } else {
+                gpxPickerLauncher.launch(
+                  arrayOf("application/gpx+xml", "application/xml", "text/xml", "*/*")
+                )
+              }
+            },
+            modifier =
+              Modifier.minimumInteractiveComponentSize()
+                .size(48.dp)
+                .testTag("top_import_gpx_button"),
+          ) {
+            Icon(imageVector = Icons.Filled.FileOpen, contentDescription = strings.toolImportGpx)
+          }
+          IconButton(
+            onClick = onNavigateToSavedRoutes,
+            modifier =
+              Modifier.minimumInteractiveComponentSize()
+                .size(48.dp)
+                .testTag("top_saved_routes_button"),
+          ) {
+            Icon(imageVector = Icons.Filled.Bookmarks, contentDescription = strings.toolSavedRoutes)
+          }
+          IconButton(
+            onClick = { viewModel.toggleJoystickMode(context) },
+            modifier =
+              Modifier.minimumInteractiveComponentSize()
+                .size(48.dp)
+                .testTag("top_joystick_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Filled.Gamepad,
+              contentDescription = strings.toolJoystick,
+              tint =
+                if (interactionMode == MapInteractionMode.JOYSTICK)
+                  MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurface,
+            )
+          }
+          IconButton(
+            onClick = onNavigateToSettings,
+            modifier =
+              Modifier.minimumInteractiveComponentSize()
+                .size(48.dp)
+                .testTag("top_settings_button"),
+          ) {
+            Icon(imageVector = Icons.Filled.Settings, contentDescription = strings.toolSettings)
+          }
+        }
+
         Surface(
           modifier = Modifier.fillMaxWidth().testTag("top_telemetry_bar"),
           shape = RoundedCornerShape(style.cardCornerRadius),
@@ -218,148 +312,92 @@ fun MainMapScreen(
           shadowElevation = 8.dp,
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
         ) {
-          Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-          ) {
-            Row(
-              modifier = Modifier.weight(1f),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
+          if (metrics.useTwoRowTopBar) {
+            Column(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
-              Box(
-                modifier =
-                  Modifier.size(10.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
-              )
-              Column {
-                Text(
-                  text = strings.appName,
-                  style = MaterialTheme.typography.titleMedium,
-                  fontWeight = FontWeight.Bold,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
+              Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+              ) {
+                Box(
+                  modifier =
+                    Modifier.size(9.dp)
+                      .clip(CircleShape)
+                      .background(MaterialTheme.colorScheme.primary)
                 )
-                val subtitle =
-                  if (activeRoute.points.isEmpty()) {
-                    if (interactionMode == MapInteractionMode.ADD_POINT) {
-                      strings.mapHintAddActive
-                    } else {
-                      strings.mapHintLongPress
-                    }
-                  } else {
-                    val routingLabel =
-                      when (routingStatus) {
-                        RoutingStatus.ROUTING -> strings.routingSnapping
-                        RoutingStatus.ORS_SNAP -> strings.routingOrs
-                        RoutingStatus.OSRM_SNAP -> strings.routingOsrm
-                        RoutingStatus.OFFLINE_FALLBACK -> strings.routingOfflineFallback
-                        else -> strings.routingStraight
-                      }
-                    val dist =
-                      formatDistance(
-                        activeRoute.totalDistanceMeters,
-                        settings.distanceUnit,
-                        strings,
-                      )
-                    "$routingLabel • ${activeRoute.points.size} • $dist"
-                  }
-                Text(
-                  text = subtitle,
-                  style =
-                    MaterialTheme.typography.labelSmall.copy(
-                      fontFamily =
-                        if (activeRoute.points.isNotEmpty()) JetBrainsMonoFontFamily
-                        else MaterialTheme.typography.labelSmall.fontFamily
-                    ),
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                  Text(
+                    text = strings.appName,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                  Text(
+                    text = topBarSubtitle,
+                    style =
+                      MaterialTheme.typography.labelSmall.copy(
+                        fontFamily =
+                          if (activeRoute.points.isNotEmpty()) JetBrainsMonoFontFamily
+                          else MaterialTheme.typography.labelSmall.fontFamily
+                      ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
+              }
+              Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                actionIcons()
               }
             }
-
-            Spacer(modifier = Modifier.width(4.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-              IconButton(
-                onClick = { showSaveRouteDialog = true },
-                enabled = activeRoute.points.isNotEmpty(),
-                modifier =
-                  Modifier.minimumInteractiveComponentSize()
-                    .size(48.dp)
-                    .testTag("top_save_route_button"),
+          } else {
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
               ) {
-                Icon(
-                  imageVector = Icons.Filled.Save,
-                  contentDescription = strings.toolSaveRoute,
-                  tint =
-                    if (activeRoute.points.isNotEmpty()) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+                Box(
+                  modifier =
+                    Modifier.size(10.dp)
+                      .clip(CircleShape)
+                      .background(MaterialTheme.colorScheme.primary)
                 )
+                Column {
+                  Text(
+                    text = strings.appName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                  Text(
+                    text = topBarSubtitle,
+                    style =
+                      MaterialTheme.typography.labelSmall.copy(
+                        fontFamily =
+                          if (activeRoute.points.isNotEmpty()) JetBrainsMonoFontFamily
+                          else MaterialTheme.typography.labelSmall.fontFamily
+                      ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
               }
-              IconButton(
-                onClick = {
-                  if (!hasPro) {
-                    viewModel.requestPaywall(ProFeatureGate.GPX_PLAYBACK)
-                  } else {
-                    gpxPickerLauncher.launch(
-                      arrayOf("application/gpx+xml", "application/xml", "text/xml", "*/*")
-                    )
-                  }
-                },
-                modifier =
-                  Modifier.minimumInteractiveComponentSize()
-                    .size(48.dp)
-                    .testTag("top_import_gpx_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.Filled.FileOpen,
-                  contentDescription = strings.toolImportGpx,
-                )
-              }
-              IconButton(
-                onClick = onNavigateToSavedRoutes,
-                modifier =
-                  Modifier.minimumInteractiveComponentSize()
-                    .size(48.dp)
-                    .testTag("top_saved_routes_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.Filled.Bookmarks,
-                  contentDescription = strings.toolSavedRoutes,
-                )
-              }
-              IconButton(
-                onClick = { viewModel.toggleJoystickMode(context) },
-                modifier =
-                  Modifier.minimumInteractiveComponentSize()
-                    .size(48.dp)
-                    .testTag("top_joystick_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.Filled.Gamepad,
-                  contentDescription = strings.toolJoystick,
-                  tint =
-                    if (interactionMode == MapInteractionMode.JOYSTICK)
-                      MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface,
-                )
-              }
-              IconButton(
-                onClick = onNavigateToSettings,
-                modifier =
-                  Modifier.minimumInteractiveComponentSize()
-                    .size(48.dp)
-                    .testTag("top_settings_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.Filled.Settings,
-                  contentDescription = strings.toolSettings,
-                )
-              }
+              Spacer(modifier = Modifier.width(4.dp))
+              Row(verticalAlignment = Alignment.CenterVertically) { actionIcons() }
             }
           }
         }
@@ -398,35 +436,68 @@ fun MainMapScreen(
             }
           }
 
-          if (!hasPro) {
-            Surface(
-              modifier =
-                Modifier.minimumInteractiveComponentSize()
-                  .clickable(onClick = onNavigateToPaywall)
-                  .testTag("top_upgrade_pro_banner"),
-              shape = RoundedCornerShape(style.cardCornerRadius),
-              color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f),
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
-              shadowElevation = 4.dp,
-            ) {
-              Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-              ) {
-                Icon(
-                  imageVector = Icons.Filled.WorkspacePremium,
-                  contentDescription = strings.upgradeProBadge,
-                  tint = MaterialTheme.colorScheme.primary,
-                  modifier = Modifier.size(16.dp),
-                )
-                Text(
-                  text = "${strings.tierFreeLabel} • ${strings.upgradeProBadge}",
-                  style = MaterialTheme.typography.labelMedium,
-                  fontWeight = FontWeight.SemiBold,
-                  color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
+          val expiringSoon = entitlement.isExpiringSoon()
+          val badgeLabel =
+            when {
+              !hasPro -> "${strings.tierFreeLabel} • ${strings.upgradeProBadge}"
+              entitlement.tier == EntitlementTier.LIFETIME ->
+                if (settings.language == ir.yektap.epicghostgps.model.AppLanguage.FA)
+                  "پرو • مادام‌العمر"
+                else "Pro • Lifetime"
+              entitlement.expiresAtEpochMs > 0L -> {
+                val remCompact =
+                  JalaliDateFormatter.formatCompactRemainingBadge(
+                    entitlement.remainingMillis(),
+                    settings.language,
+                  )
+                if (settings.language == ir.yektap.epicghostgps.model.AppLanguage.FA)
+                  "پرو • $remCompact"
+                else "Pro • $remCompact"
               }
+              else -> strings.upgradeProBadge
+            }
+          val badgeColor =
+            when {
+              !hasPro -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f)
+              expiringSoon -> StatusWaitingColor.copy(alpha = 0.22f)
+              else -> StatusMovingColor.copy(alpha = 0.18f)
+            }
+          val badgeTint =
+            when {
+              !hasPro -> MaterialTheme.colorScheme.primary
+              expiringSoon -> StatusWaitingColor
+              else -> StatusMovingColor
+            }
+
+          Surface(
+            modifier =
+              Modifier.minimumInteractiveComponentSize()
+                .clickable(onClick = onNavigateToPaywall)
+                .testTag(if (hasPro) "top_pro_status_pill" else "top_upgrade_pro_banner"),
+            shape = RoundedCornerShape(style.cardCornerRadius),
+            color = badgeColor,
+            border = BorderStroke(1.dp, badgeTint.copy(alpha = 0.65f)),
+            shadowElevation = 4.dp,
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+              Icon(
+                imageVector = Icons.Filled.WorkspacePremium,
+                contentDescription = badgeLabel,
+                tint = badgeTint,
+                modifier = Modifier.size(16.dp),
+              )
+              Text(
+                text = badgeLabel,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
             }
           }
         }

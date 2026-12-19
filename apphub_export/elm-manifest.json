@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "app_slug": "epic-ghost-gps",
+  "app_name": "Epic Ghost GPS",
+  "package_name": "epicghostgps.yektap.ir",
+  "namespace": "ir.yektap.epicghostgps",
+  "applicationId": "epicghostgps.yektap.ir",
+  "version_name": "1.0",
+  "version_code": 1,
+  "platform": "android",
+  "default_channel": "DIRECT_WEBSITE",
+  "api_base_url": "https://yektap.ir",
+  "api_base": "https://yektap.ir/wp-json/elm-app/v1",
+  "fallback_base": "https://yektap.ir/?elm_app_api=",
+  "rest_namespace": "elm-app/v1",
+  "aios_fallback_query": "elm_app_api",
+  "token_prefix": "ELM-V1",
+  "crl_prefix": "ELM-CRL-V1",
+  "purchase_url": "https://yektap.ir/my-account/epic-app-licenses/",
+  "privacy_url": "https://yektap.ir/epicghostgps-privacy/",
+  "signing_alg": "ed25519",
+  "ed25519_public_key": "f2de472428e9378c6fa0b9936ab235e2f93bc919ecdcd8ed8ac2c0f0a1edfffb",
+  "public_key_hex": "f2de472428e9378c6fa0b9936ab235e2f93bc919ecdcd8ed8ac2c0f0a1edfffb",
+  "bazaar_rsa_public_key": "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwC4tnDunKEyGFnUcPLgsw7sZ4vUY7vl8wpyGRG0TS4oR+IZe0ixkq6wEBmf6JbNmbYdHml9ULKwtyZ86kPSlduywZbZCqkTTDNTGQYh2EVQc0k4v+gbDp6NCJJ59DqSb9tGbAPgPh3VAj2x960k7X4wOOwC3aK/v9V0bMcJ012N7ygYE5r/dQQCZk6kfe7uvxnBfjF2S2mfoiVWzJXY1uvPkG81titU0g78qaV7fGMCAwEAAQ==",
+  "channels": [
+    "DIRECT_WEBSITE",
+    "CAFE_BAZAAR"
+  ],
+  "plans": [
+    {
+      "plan_slug": "epic_ghost_sub_1m",
+      "title": "اشتراک ۱ ماهه",
+      "license_model": "subscription",
+      "duration_days": 30,
+      "max_devices": 1,
+      "max_transfers": 2,
+      "offline_grace_days": 7,
+      "price_toman": 190000,
+      "store_skus": {
+        "CAFE_BAZAAR": "epic_ghost_sub_1m"
+      }
+    },
+    {
+      "plan_slug": "epic_ghost_sub_3m",
+      "title": "اشتراک ۳ ماهه",
+      "license_model": "subscription",
+      "duration_days": 90,
+      "max_devices": 1,
+      "max_transfers": 3,
+      "offline_grace_days": 10,
+      "price_toman": 490000,
+      "store_skus": {
+        "CAFE_BAZAAR": "epic_ghost_sub_3m"
+      }
+    },
+    {
+      "plan_slug": "epic_ghost_sub_1y",
+      "title": "اشتراک ۱ ساله",
+      "license_model": "subscription",
+      "duration_days": 365,
+      "max_devices": 2,
+      "max_transfers": 4,
+      "offline_grace_days": 14,
+      "price_toman": 1290000,
+      "store_skus": {
+        "CAFE_BAZAAR": "epic_ghost_sub_1y"
+      }
+    },
+    {
+      "plan_slug": "epic_ghost_pro_lifetime",
+      "title": "نسخه دائمی پرو (مادام‌العمر)",
+      "license_model": "perpetual",
+      "duration_days": 36500,
+      "max_devices": 3,
+      "max_transfers": 6,
+      "offline_grace_days": 30,
+      "price_toman": 2900000,
+      "store_skus": {
+        "CAFE_BAZAAR": "epic_ghost_pro_lifetime"
+      }
+    }
+  ]
+}

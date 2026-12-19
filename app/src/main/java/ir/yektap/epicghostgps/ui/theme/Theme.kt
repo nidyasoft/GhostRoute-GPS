@@ -1,6 +1,7 @@
 package ir.yektap.epicghostgps.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -157,12 +158,19 @@ fun GhostRouteTheme(
       strings = localizedStrings(settings.language),
     )
 
-  CompositionLocalProvider(LocalGhostRouteStyle provides style) {
-    MaterialTheme(
-      colorScheme = colorScheme,
-      typography = ghostRouteTypography(settings.language),
-      shapes = shapes,
-      content = content,
-    )
+  BoxWithConstraints {
+    val metrics =
+      ResponsiveMetrics.fromConstraints(maxWidth = maxWidth, maxHeight = maxHeight)
+    CompositionLocalProvider(
+      LocalGhostRouteStyle provides style,
+      LocalResponsiveMetrics provides metrics,
+    ) {
+      MaterialTheme(
+        colorScheme = colorScheme,
+        typography = ghostRouteTypography(settings.language),
+        shapes = shapes,
+        content = content,
+      )
+    }
   }
 }

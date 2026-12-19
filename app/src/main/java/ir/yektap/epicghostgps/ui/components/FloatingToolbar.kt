@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AddLocationAlt
@@ -61,6 +63,7 @@ fun FloatingMapToolbar(
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     Surface(
+      modifier = Modifier.weight(1f, fill = false),
       shape = RoundedCornerShape(style.cardCornerRadius),
       color = containerColor,
       tonalElevation = 6.dp,
@@ -68,7 +71,8 @@ fun FloatingMapToolbar(
       border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
     ) {
       Column(
-        modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp),
+        modifier =
+          Modifier.verticalScroll(rememberScrollState()).padding(vertical = 6.dp, horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {

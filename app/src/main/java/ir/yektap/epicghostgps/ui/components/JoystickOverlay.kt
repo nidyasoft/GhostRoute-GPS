@@ -30,6 +30,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import ir.yektap.epicghostgps.ui.theme.LocalGhostRouteStyle
+import ir.yektap.epicghostgps.ui.theme.LocalResponsiveMetrics
 import kotlin.math.atan2
 import kotlin.math.hypot
 
@@ -40,6 +41,7 @@ fun JoystickOverlayCard(
   modifier: Modifier = Modifier,
 ) {
   val style = LocalGhostRouteStyle.current
+  val metrics = LocalResponsiveMetrics.current
   val strings = style.strings
   val primaryColor = MaterialTheme.colorScheme.primary
   val outlineColor = MaterialTheme.colorScheme.outline
@@ -88,8 +90,8 @@ fun JoystickOverlayCard(
 
       Canvas(
         modifier =
-          Modifier.size(136.dp)
-            .pointerInput(Unit) {
+          Modifier.size(metrics.joystickDiameter)
+            .pointerInput(metrics.joystickDiameter) {
               val maxRadius = size.width * 0.36f
               detectDragGestures(
                 onDragEnd = {

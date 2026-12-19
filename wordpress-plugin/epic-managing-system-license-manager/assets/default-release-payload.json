@@ -1,0 +1,135 @@
+{
+  "app_slug": "epic-managing-system",
+  "version": "5.3.2",
+  "android_version_code": 50302,
+  "android_application_id": "epicmanaging.yektap.ir",
+  "min_supported_android_version": "4.0.0",
+  "release_date_jalali": "1405/09/27",
+  "release_date_gregorian": "2026-12-18",
+  "android_rebuild_required": true,
+  "android_rebuild_reason_fa": "نسخه 5.3.2 شامل ارتقای جامع سامانه AppHub (مدیریت دوطرفه پلن‌ها و محصولات متغیر ووکامرس، ویرایش کامل اپلیکیشن/لایسنس/مانیفست در ادمین، ابزارک‌های Elementor Pro، پیکربندی دقیق ۴ شناسه کافه‌بازار و حریم خصوصی Epic Ghost GPS، پشتیبانی مانیفست Epic Music Player و بکاپ JSON بدون رمز AES) است.",
+  "deliverables": {
+    "server_commercial_zip": {
+      "filename": "EpicManagingSystem-v5.3.2-Server-Commercial-Licensed.zip",
+      "sha256": "4465c6ba7598895fd3e4fa5534d54f9495dfc49d152eeb395a16ffa71b9b1b2c"
+    },
+    "server_commercial_tgz": {
+      "filename": "EpicManagingSystem-v5.3.2-Server-Commercial-Licensed.tar.gz",
+      "sha256": "6d4200e253e2f673188abf354adad3e59d96d5a227eb76ed3d7eab7c35add784"
+    },
+    "wp_license_plugin_zip": {
+      "filename": "EpicManagingSystem-LicenseManager-WP-v5.3.2.zip",
+      "sha256": "25600f2ee8b2b003fa05180bc93f71d90c3e3c8d7a9207197b44f60941f0d96a"
+    },
+    "wp_supporting_system_plugin_zip": {
+      "filename": "EpicManagingSystem-SupportingSystem-WP-v5.3.2.zip",
+      "sha256": "112506deb8a46cf78dc8e20767094d1c2581db1d99d9dd844f99121848e578c3"
+    },
+    "android_universal_apk_expected": "EpicManagingSystem-v5.3.2-universal-release.apk",
+    "customer_guide_docx": "EpicManagingSystem-v5.3.2-Guide.docx"
+  },
+  "modules": [
+    {
+      "id": "core_messenger",
+      "version": "4.0.0",
+      "category": "core"
+    },
+    {
+      "id": "office_basic",
+      "version": "4.0.0",
+      "category": "core"
+    },
+    {
+      "id": "office_full",
+      "version": "4.0.0",
+      "category": "addon"
+    },
+    {
+      "id": "ai_gateway",
+      "version": "4.0.0",
+      "category": "addon"
+    },
+    {
+      "id": "tracking_antispoof",
+      "version": "4.0.0",
+      "category": "addon"
+    },
+    {
+      "id": "livekit_ptt",
+      "version": "4.0.0",
+      "category": "addon"
+    },
+    {
+      "id": "enterprise_iam_siem_dlp",
+      "version": "4.0.0",
+      "category": "addon"
+    },
+    {
+      "id": "smartconnect_proxy",
+      "version": "4.6.1",
+      "category": "addon"
+    },
+    {
+      "id": "bpms_ece_pro",
+      "version": "5.0.0",
+      "category": "addon"
+    },
+    {
+      "id": "multi_company_holding",
+      "version": "5.0.0",
+      "category": "addon"
+    },
+    {
+      "id": "sayad_cheque_pro",
+      "version": "5.3.0",
+      "category": "addon"
+    },
+    {
+      "id": "bpms_workflow_engine",
+      "version": "5.2.0",
+      "category": "addon"
+    },
+    {
+      "id": "ai_ocr_speech_pack",
+      "version": "5.2.2",
+      "category": "addon"
+    },
+    {
+      "id": "pki_usb_token_pack",
+      "version": "5.2.0",
+      "category": "addon"
+    },
+    {
+      "id": "ece_erp_connector",
+      "version": "5.2.0",
+      "category": "addon"
+    },
+    {
+      "id": "bulk_migration_suite",
+      "version": "5.2.0",
+      "category": "addon"
+    }
+  ],
+  "changelog_latest": {
+    "version": "5.3.2",
+    "androidVersionCode": 50302,
+    "dateJalali": "1405/09/27",
+    "dateGregorian": "2026-12-18",
+    "androidRebuildRequired": true,
+    "summaryFa": "انتشار نسخه ۵.۳.۲: ارتقای کامل سامانه دوطرفه پلن‌ها و اتصال محصول متغیر ووکامرس (`apphub_app`) در AppHub، امکان ویرایش کامل اپلیکیشن‌ها، پلن‌ها، پیشوند لایسنس و لایسنس‌های مشتریان در ادمین با بازامضای خودکار Ed25519، پشتیبانی کامل از ویجت‌ها و Dynamic Tag المنتور پرو با مخفی‌سازی خودکار فیلدهای خالی، پیکربندی دقیق ۴ شناسه کافه‌بازار، نام/توضیحات دوزبانه، آیکون رسمی و صفحه حریم خصوصی `/epicghostgps-privacy/` برای Epic Ghost GPS، پشتیبانی کامل مانیفست `elm-manifest.json` برای Epic Music Player و بکاپ/بازیابی JSON بدون رمز AES.",
+    "plainSummaryFa": "مدیریت دوطرفه پلن‌ها و اتصال محصول ووکامرس در AppHub، ویرایش همه‌جانبه در ادمین، ابزارک‌های المنتور پرو، پیکربندی کامل Epic Ghost GPS و Epic Music Player و بکاپ ساده JSON.",
+    "globalChangesFa": [
+      "ویرایش کامل در پنل ادمین AppHub: ویرایش مشخصات اپلیکیشن (نام، اسلاگ، پکیج، وضعیت، مانیفست خام)، ایجاد/ویرایش خطی/کپی/حذف پلن‌ها با پیشوند لایسنس اختصاصی، نوع صورتحساب (subscription / one_time / lifetime) و شناسه متغیر، و ویرایش کامل لایسنس مشتریان با بازامضای خودکار توکن Ed25519 و همگام‌سازی CRL",
+      "محصول متغیر مستقل ووکامرس (`apphub_app`) + اتصال دوطرفه (2-Way Sync): امکان اتصال محصولات متغیر فعلی ووکامرس به پلن‌های AppHub با نگاشت یک‌به‌یک متغیرها یا همگام‌سازی دوطرفه قیمت/کد/پیشوند، به همراه فیلدهای ویژه کامل با پنهان‌سازی قطعی فیلدهای خالی در فرانت‌اند",
+      "ادغام بومی با Elementor Pro: ثبت ۵ ویجت اختصاصی در دسته AppHub، برچسب پویا (`apphub-dynamic`) و ۵ شورت‌کد مستقل برای طراحی آزاد صفحات محصول توسط المنتور پرو",
+      "پیکربندی نهایی Epic Ghost GPS: تعریف دقیق ۴ شناسه کافه‌بازار (`epic_ghost_sub_1m`, `epic_ghost_sub_3m`, `epic_ghost_sub_1y`, `epic_ghost_pro_lifetime`)، نام و توضیحات کوتاه/کامل استاندارد دوزبانه کافه‌بازار، آیکون رسمی پیوست‌شده به رسانه وردپرس و صفحه حریم خصوصی مستقل با وضعیت 200 OK در `/epicghostgps-privacy/`",
+      "پشتیبانی بومی Epic Music Player (`elm-manifest.json` v1.0 با `gated_features` و `purchase_url`) در تحلیل‌گر مانیفست و استودیوی ساخت محصول یک‌کلیک",
+      "بکاپ و بازیابی JSON ساده بدون رمز عبور AES (`plain_backup`) با قابلیت یکپارچه‌سازی پلن‌های تکراری هنگام بازگردانی"
+    ],
+    "moduleChanges": {
+      "core_messenger": [
+        "هم‌ترازی نسخه سراسری و مانیفست به نسخه 5.3.2 (androidVersionCode: 50302) و تکمیل قابلیت‌های دوطرفه AppHub و Elementor Pro در افزونه وردپرس EMSLM"
+      ]
+    }
+  }
+}

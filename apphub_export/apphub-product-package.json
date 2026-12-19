@@ -1,0 +1,197 @@
+{
+  "schema": "apphub-product-package/v1",
+  "exported_at": "2026-12-19T00:00:00+00:00",
+  "app": {
+    "app_slug": "epic-ghost-gps",
+    "app_name": "Epic Ghost GPS",
+    "package_name": "epicghostgps.yektap.ir",
+    "kotlin_namespace": "ir.yektap.epicghostgps",
+    "description": "اپیک گوست جی‌پی‌اس (Epic Ghost GPS) یک ابزار دقیق شبیه‌سازی موقعیت مکانی و مسیر GPS است که برای توسعه‌دهندگان، تست‌کنندگان نرم‌افزارهای مکانی و شبیه‌سازی سناریوهای ناوبری طراحی شده است. این اپلیکیشن با استفاده از قابلیت رسمی Mock Location در تنظیمات توسعه‌دهنده اندروید (Developer Options) کار می‌کند و به دسترسی روت (Root) نیازی ندارد.\n\nامکانات نسخه رایگان:\n• موقعیت جعلی نقطه‌ای دقیق روی نقشه\n• جوی‌استیک شناور روی صفحه با سرعت‌های قابل تنظیم\n• ثبت سوابق موقعیت‌های اخیر و ذخیره مکان‌های منتخب\n\nامکانات نسخه حرفه‌ای (Pro):\n• شبیه‌سازی حرکت واقعی روی مسیر جاده با موتور OSRM (پیاده، دوچرخه، خودرو)\n• ورود و اجرای فایل‌های GPX، KML و CSV با سرعت و حلقه تکرار قابل تنظیم\n• پشتیبانی از نقاط میانی (Multi-Waypoint) و توقف‌های برنامه‌ریزی‌شده\n• پروفایل نوسان سرعت طبیعی و لایسنس رمزنگاری‌شده Ed25519",
+    "default_channel": "DIRECT_WEBSITE",
+    "api_base_url": "https://yektap.ir",
+    "rest_namespace": "elm-app/v1",
+    "aios_fallback_query": "elm_app_api",
+    "token_prefix": "ELM-V1",
+    "crl_prefix": "ELM-CRL-V1",
+    "my_account_url": "https://yektap.ir/my-account/epic-app-licenses/",
+    "min_android": "Android 8.0+ (API 26)",
+    "ed25519_public": "f2de472428e9378c6fa0b9936ab235e2f93bc919ecdcd8ed8ac2c0f0a1edfffb",
+    "security": {
+      "rate_limit_per_min": 60,
+      "replay_window_seconds": 300,
+      "hwm_tolerance_seconds": 120,
+      "ed25519_response_signing": true
+    },
+    "channels": {
+      "DIRECT_WEBSITE": {
+        "enabled": true,
+        "title": "نسخه مستقیم وب‌سایت (yektap.ir)",
+        "subtitle": "نصب مستقیم APK + لایسنس رمزنگاری‌شده Ed25519 + نمایش زنده زمان باقی‌مانده و تاریخ انقضای شمسی",
+        "download_url": "https://yektap.ir/downloads/epic-ghost-gps-latest.apk",
+        "renewal_url": "https://yektap.ir/my-account/epic-app-licenses/",
+        "highlights": [
+          "نمایش زنده روز و ساعت باقی‌مانده و تاریخ/ساعت دقیق انقضا به وقت ایران",
+          "تمدید و مدیریت اشتراک در پیشخوان حساب کاربری با حفظ زمان باقی‌مانده",
+          "آزادسازی و انتقال خودکار دستگاه بین گوشی‌ها بدون نیاز به تیکت"
+        ]
+      },
+      "CAFE_BAZAAR": {
+        "enabled": true,
+        "title": "نسخه کافه‌بازار (Poolakey)",
+        "subtitle": "پرداخت درون‌برنامه‌ای استاندارد کافه‌بازار با تایید کلید RSA و ۴ شناسه رسمی",
+        "rsa_public_key": "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwC4tnDunKEyGFnUcPLgsw7sZ4vUY7vl8wpyGRG0TS4oR+IZe0ixkq6wEBmf6JbNmbYdHml9ULKwtyZ86kPSlduywZbZCqkTTDNTGQYh2EVQc0k4v+gbDp6NCJJ59DqSb9tGbAPgPh3VAj2x960k7X4wOOwC3aK/v9V0bMcJ012N7ygYE5r/dQQCZk6kfe7uvxnBfjF2S2mfoiVWzJXY1uvPkG81titU0g78qaV7fGMCAwEAAQ==",
+        "bazaar_url": "https://cafebazaar.ir/app/epicghostgps.yektap.ir",
+        "highlights": [
+          "فعال‌سازی مستقیم درون اپلیکیشن با SDK Poolakey (اشتراک‌های 1m/3m/1y + دائمی Pro)",
+          "تایید خودکار رسید خرید بازار در سرور لایسنس اپیک",
+          "نصب ایمن و دریافت به‌روزرسانی‌های خودکار از کافه‌بازار"
+        ]
+      }
+    }
+  },
+  "plans": [
+    {
+      "plan_slug": "epic_ghost_sub_1m",
+      "title": "اشتراک ۱ ماهه",
+      "license_model": "subscription",
+      "license_prefix": "EGG-1M",
+      "store_billing_type": "subscription",
+      "variation_code": "اشتراک ۱ ماهه",
+      "duration_days": 30,
+      "max_devices": 1,
+      "max_transfers": 2,
+      "transfer_cooldown_hours": 24,
+      "offline_grace_days": 7,
+      "quota_limit": 0,
+      "price_toman": 190000,
+      "club_points": 50,
+      "recommended": false,
+      "badge": "شروع سریع",
+      "summary": "مناسب تست پروژه‌های میدانی، شبیه‌سازی مسیر روزانه و جوی‌استیک شناور",
+      "feature_flags": {
+        "mock_gps": true,
+        "osrm_road_snapping": true,
+        "floating_joystick": true,
+        "gpx_kml_playback": true,
+        "offline_lic": true
+      },
+      "skus": {
+        "CAFE_BAZAAR": "epic_ghost_sub_1m",
+        "MYKET": "epic_ghost_sub_1m",
+        "GOOGLE_PLAY": "epic_ghost_sub_1m"
+      }
+    },
+    {
+      "plan_slug": "epic_ghost_sub_3m",
+      "title": "اشتراک ۳ ماهه",
+      "license_model": "subscription",
+      "license_prefix": "EGG-3M",
+      "store_billing_type": "subscription",
+      "variation_code": "اشتراک ۳ ماهه",
+      "duration_days": 90,
+      "max_devices": 1,
+      "max_transfers": 3,
+      "transfer_cooldown_hours": 24,
+      "offline_grace_days": 10,
+      "quota_limit": 0,
+      "price_toman": 490000,
+      "club_points": 160,
+      "recommended": true,
+      "badge": "پیشنهاد ویژه",
+      "summary": "به‌صرفه‌ترین انتخاب برای استفاده مداوم و پخش مسیرهای GPX/KML/CSV",
+      "feature_flags": {
+        "mock_gps": true,
+        "osrm_road_snapping": true,
+        "floating_joystick": true,
+        "gpx_kml_playback": true,
+        "offline_lic": true
+      },
+      "skus": {
+        "CAFE_BAZAAR": "epic_ghost_sub_3m",
+        "MYKET": "epic_ghost_sub_3m",
+        "GOOGLE_PLAY": "epic_ghost_sub_3m"
+      }
+    },
+    {
+      "plan_slug": "epic_ghost_sub_1y",
+      "title": "اشتراک ۱ ساله",
+      "license_model": "subscription",
+      "license_prefix": "EGG-1Y",
+      "store_billing_type": "subscription",
+      "variation_code": "اشتراک ۱ ساله",
+      "duration_days": 365,
+      "max_devices": 2,
+      "max_transfers": 4,
+      "transfer_cooldown_hours": 12,
+      "offline_grace_days": 14,
+      "quota_limit": 0,
+      "price_toman": 1290000,
+      "club_points": 500,
+      "recommended": false,
+      "badge": "به‌صرفه سالانه",
+      "summary": "پوشش کامل سالانه تا ۲ دستگاه فعال هم‌زمان با ۴ انتقال رایگان",
+      "feature_flags": {
+        "mock_gps": true,
+        "osrm_road_snapping": true,
+        "floating_joystick": true,
+        "gpx_kml_playback": true,
+        "offline_lic": true,
+        "batch_routes": true
+      },
+      "skus": {
+        "CAFE_BAZAAR": "epic_ghost_sub_1y",
+        "MYKET": "epic_ghost_sub_1y",
+        "GOOGLE_PLAY": "epic_ghost_sub_1y"
+      }
+    },
+    {
+      "plan_slug": "epic_ghost_pro_lifetime",
+      "title": "نسخه دائمی پرو (مادام‌العمر)",
+      "license_model": "perpetual",
+      "license_prefix": "EGG-PRO",
+      "store_billing_type": "inapp",
+      "variation_code": "دائمی Pro مادام‌العمر",
+      "duration_days": 36500,
+      "max_devices": 3,
+      "max_transfers": 6,
+      "transfer_cooldown_hours": 12,
+      "offline_grace_days": 30,
+      "quota_limit": 0,
+      "price_toman": 2900000,
+      "club_points": 1200,
+      "recommended": false,
+      "badge": "مادام‌العمر",
+      "summary": "خرید یک‌باره دائمی (Non-Consumable) با ۳ دستگاه فعال و ۶ انتقال",
+      "feature_flags": {
+        "mock_gps": true,
+        "osrm_road_snapping": true,
+        "floating_joystick": true,
+        "gpx_kml_playback": true,
+        "offline_lic": true,
+        "batch_routes": true,
+        "vip_priority": true
+      },
+      "skus": {
+        "CAFE_BAZAAR": "epic_ghost_pro_lifetime",
+        "MYKET": "epic_ghost_pro_lifetime",
+        "GOOGLE_PLAY": "epic_ghost_pro_lifetime"
+      }
+    }
+  ],
+  "special": {
+    "english_name": "Epic Ghost GPS",
+    "persian_name": "اپیک گوست جی‌پی‌اس",
+    "short_desc_fa": "شبیه‌ساز موقعیت مکانی و مسیر GPS برای تست برنامه‌ها و ناوبری آزمایشی",
+    "short_desc_en": "GPS location and route simulator for app testing, navigation QA, and GPX tracks",
+    "version": "1.0",
+    "badge_text": "نسخه رسمی مستقیم + کافه‌بازار",
+    "accent_color": "#F97316",
+    "privacy_url": "https://yektap.ir/epicghostgps-privacy/"
+  },
+  "seo": {
+    "title": "خرید لایسنس Epic Ghost GPS | اپیک گوست جی‌پی‌اس (شبیه‌ساز مسیر اندروید)",
+    "meta_description": "شبیه‌ساز موقعیت مکانی و مسیر GPS برای تست برنامه‌ها و ناوبری آزمایشی با مسیریابی OSRM، پخش فایل GPX/KML، نسخه مستقیم و کافه‌بازار.",
+    "schema_category": "UtilitiesApplication",
+    "operating_system": "Android 8.0+"
+  }
+}

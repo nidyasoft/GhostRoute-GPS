@@ -1,0 +1,101 @@
+/* EMSLM AppHub RTL Bento Admin Studio Stylesheet */
+.apphub-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid var(--emslm-border, #e2e8f0);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+.apphub-sw-label {
+  font-weight: 700;
+  color: var(--emslm-ink, #0f172a);
+  margin-left: 6px;
+}
+.apphub-sw-pill, .apphub-sw-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  background: #f8fafc;
+}
+.apphub-sw-pill.is-active {
+  background: var(--emslm-primary, #2563eb);
+  color: #ffffff;
+  border-color: var(--emslm-primary, #2563eb);
+}
+.apphub-sw-pill.is-active code {
+  background: rgba(255,255,255,0.2);
+  color: #ffffff;
+}
+.apphub-sw-add {
+  margin-right: auto;
+  border-style: dashed;
+  border-color: var(--emslm-teal, #0d9488);
+  color: var(--emslm-teal, #0d9488);
+}
+.apphub-tab {
+  display: inline-block;
+  padding: 9px 15px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #475569;
+  font-weight: 600;
+  font-size: 13px;
+}
+.apphub-tab.is-active {
+  background: var(--emslm-ink, #0f172a);
+  color: #ffffff;
+}
+.apphub-notice {
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin: 12px 0;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.apphub-notice.is-success { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.apphub-notice.is-error   { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
+.apphub-notice.is-warn    { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.apphub-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.apphub-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 16px;
+}
+.apphub-card {
+  background: #ffffff;
+  border: 1px solid var(--emslm-border, #e2e8f0);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+.apphub-card h3 {
+  margin-top: 0;
+  font-size: 16px;
+  color: var(--emslm-ink, #0f172a);
+}
+.apphub-k-lbl {
+  font-size: 13px;
+  color: var(--emslm-muted, #64748b);
+  margin-bottom: 6px;
+}
+.apphub-k-val {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--emslm-ink, #0f172a);
+}

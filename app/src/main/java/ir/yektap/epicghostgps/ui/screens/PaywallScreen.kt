@@ -57,14 +57,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.yektap.epicghostgps.billing.ChannelConfig
 import ir.yektap.epicghostgps.billing.DistributionChannel
+import ir.yektap.epicghostgps.billing.ElmTransferResult
 import ir.yektap.epicghostgps.billing.ElmWebsiteResult
 import ir.yektap.epicghostgps.billing.StorePlan
 import ir.yektap.epicghostgps.i18n.formatTomanFallback
 import ir.yektap.epicghostgps.i18n.planTitle
 import ir.yektap.epicghostgps.i18n.tierTitle
 import ir.yektap.epicghostgps.ui.SimulationViewModel
+import ir.yektap.epicghostgps.ui.components.WebsiteLicenseSection
 import ir.yektap.epicghostgps.ui.theme.JetBrainsMonoFontFamily
 import ir.yektap.epicghostgps.ui.theme.LocalGhostRouteStyle
+import ir.yektap.epicghostgps.ui.theme.LocalResponsiveMetrics
 import ir.yektap.epicghostgps.ui.theme.StatusMovingColor
 import ir.yektap.epicghostgps.ui.theme.StatusWaitingColor
 import kotlinx.coroutines.launch
@@ -79,6 +82,7 @@ fun PaywallScreen(
   val registryOwner = LocalActivityResultRegistryOwner.current
   val scope = rememberCoroutineScope()
   val style = LocalGhostRouteStyle.current
+  val metrics = LocalResponsiveMetrics.current
   val strings = style.strings
 
   val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -115,10 +119,10 @@ fun PaywallScreen(
       Column(
         modifier =
           Modifier.fillMaxSize()
-            .widthIn(max = 700.dp)
+            .widthIn(max = metrics.contentMaxWidth)
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = metrics.horizontalPadding, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(metrics.sectionSpacing),
       ) {
         // Active Entitlement Banner
         Surface(
@@ -348,111 +352,59 @@ fun PaywallScreen(
             Text("  ${strings.restorePurchasesButton}")
           }
         } else {
-          // DIRECT_WEBSITE Channel (yektap.ir ELM scaffold — strict channel isolation)
-          Surface(
-            modifier = Modifier.fillMaxWidth().testTag("website_elm_card"),
-            shape = RoundedCornerShape(style.cardCornerRadius),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 2.dp,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
-          ) {
-            Column(
-              modifier = Modifier.padding(16.dp),
-              verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-              Text(
-                text = strings.websiteChannelTitle,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-              )
-              Text(strings.websiteChannelBody, style = MaterialTheme.typography.bodySmall)
-              Text(
-                text = "${strings.websiteDeviceIdLabel}: $deviceId",
-                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-              OutlinedTextField(
-                value = licenseKeyInput,
-                onValueChange = { licenseKeyInput = it },
-                label = { Text(strings.websiteLicenseKeyLabel) },
-                placeholder = { Text(strings.websiteLicenseKeyHint) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("website_license_key_input"),
-              )
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                Button(
-                  onClick = {
-                    scope.launch {
-                      websiteBusy = true
-                      val res = viewModel.activateWebsiteLicense(context, licenseKeyInput)
-                      websiteBusy = false
-                      val msg =
-                        when (res) {
-                          is ElmWebsiteResult.Success -> strings.purchaseSuccessMessage
-                          is ElmWebsiteResult.PendingIntegration -> res.message
-                          is ElmWebsiteResult.Error -> res.message
-                        }
-                      snackbarHostState.showSnackbar(msg)
+          // DIRECT_WEBSITE Channel (EMSLM AppHub v5.3.2 on yektap.ir — strict channel isolation)
+          WebsiteLicenseSection(
+            context = context,
+            language = settings.language,
+            entitlement = entitlement,
+            deviceId = deviceId,
+            licenseKeyInput = licenseKeyInput,
+            onLicenseKeyChange = { licenseKeyInput = it },
+            busy = websiteBusy || entitlement.isBusy,
+            onActivateClick = {
+              scope.launch {
+                websiteBusy = true
+                val res = viewModel.activateWebsiteLicense(context, licenseKeyInput)
+                websiteBusy = false
+                val msg =
+                  when (res) {
+                    is ElmWebsiteResult.Success -> {
+                      licenseKeyInput = ""
+                      strings.purchaseSuccessMessage
                     }
-                  },
-                  enabled = !websiteBusy && licenseKeyInput.isNotBlank(),
-                  modifier =
-                    Modifier.weight(1f)
-                      .minimumInteractiveComponentSize()
-                      .testTag("website_activate_button"),
-                ) {
-                  Text(strings.websiteActivateButton)
-                }
-                OutlinedButton(
-                  onClick = {
-                    scope.launch {
-                      websiteBusy = true
-                      val res = viewModel.startWebsiteTrial(context)
-                      websiteBusy = false
-                      val msg =
-                        when (res) {
-                          is ElmWebsiteResult.Success -> strings.purchaseSuccessMessage
-                          is ElmWebsiteResult.PendingIntegration -> res.message
-                          is ElmWebsiteResult.Error -> res.message
-                        }
-                      snackbarHostState.showSnackbar(msg)
-                    }
-                  },
-                  enabled = !websiteBusy,
-                  modifier =
-                    Modifier.weight(1f)
-                      .minimumInteractiveComponentSize()
-                      .testTag("website_trial_button"),
-                ) {
-                  Text(strings.websiteTrialButton)
+                    is ElmWebsiteResult.Error -> res.message
+                  }
+                snackbarHostState.showSnackbar(msg)
+              }
+            },
+            onRefreshClick = {
+              scope.launch {
+                websiteBusy = true
+                val msg = viewModel.refreshWebsiteStatus(context, force = true)
+                websiteBusy = false
+                if (!msg.isNullOrBlank()) {
+                  snackbarHostState.showSnackbar(msg)
                 }
               }
-              OutlinedButton(
-                onClick = {
-                  val intent =
-                    Intent(Intent.ACTION_VIEW, Uri.parse(ChannelConfig.WEBSITE_HOME_URL)).apply {
-                      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                  runCatching { context.startActivity(intent) }
-                },
-                modifier =
-                  Modifier.fillMaxWidth()
-                    .minimumInteractiveComponentSize()
-                    .testTag("website_open_store_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                  contentDescription = null,
-                  modifier = Modifier.size(16.dp),
-                )
-                Text("  ${strings.websiteOpenStoreButton}")
+            },
+            onUnbindConfirm = {
+              scope.launch {
+                websiteBusy = true
+                val res = viewModel.unbindCurrentWebsiteDevice(context)
+                websiteBusy = false
+                val msg =
+                  when (res) {
+                    is ElmTransferResult.Success ->
+                      if (settings.language == ir.yektap.epicghostgps.model.AppLanguage.FA)
+                        "این دستگاه از لایسنس آزاد شد."
+                      else "This device has been unbound."
+                    is ElmTransferResult.Error -> res.message
+                  }
+                snackbarHostState.showSnackbar(msg)
               }
-            }
-          }
+            },
+            onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+          )
         }
 
         if (!entitlement.lastError.isNullOrBlank()) {

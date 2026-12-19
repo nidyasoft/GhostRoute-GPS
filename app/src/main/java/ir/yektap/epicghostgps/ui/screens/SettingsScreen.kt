@@ -64,6 +64,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.yektap.epicghostgps.billing.DistributionChannel
+import ir.yektap.epicghostgps.billing.EntitlementTier
+import ir.yektap.epicghostgps.billing.JalaliDateFormatter
 import ir.yektap.epicghostgps.billing.ProFeatureGate
 import ir.yektap.epicghostgps.i18n.distanceUnitText
 import ir.yektap.epicghostgps.i18n.mapSourceText
@@ -89,7 +91,9 @@ import ir.yektap.epicghostgps.ui.components.TextInputDialog
 import ir.yektap.epicghostgps.ui.theme.CustomAccentSwatches
 import ir.yektap.epicghostgps.ui.theme.JetBrainsMonoFontFamily
 import ir.yektap.epicghostgps.ui.theme.LocalGhostRouteStyle
+import ir.yektap.epicghostgps.ui.theme.LocalResponsiveMetrics
 import ir.yektap.epicghostgps.ui.theme.StatusMovingColor
+import ir.yektap.epicghostgps.ui.theme.StatusWaitingColor
 import ir.yektap.epicghostgps.util.ApkShareHelper
 import kotlinx.coroutines.launch
 
@@ -118,6 +122,7 @@ fun SettingsScreen(
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
   val style = LocalGhostRouteStyle.current
+  val metrics = LocalResponsiveMetrics.current
   val strings = style.strings
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val entitlement by viewModel.entitlementState.collectAsStateWithLifecycle()
@@ -152,12 +157,39 @@ fun SettingsScreen(
       contentAlignment = Alignment.TopCenter,
     ) {
       LazyColumn(
-        modifier = Modifier.fillMaxSize().widthIn(max = 700.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier.fillMaxSize().widthIn(max = metrics.contentMaxWidth),
+        contentPadding =
+          PaddingValues(horizontal = metrics.horizontalPadding, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(metrics.sectionSpacing),
       ) {
         // Subscription / Pro Hero Card
         item {
+          val expiringSoon = entitlement.isExpiringSoon()
+          val heroAccent =
+            when {
+              expiringSoon -> StatusWaitingColor
+              hasPro -> StatusMovingColor
+              else -> MaterialTheme.colorScheme.primary
+            }
+          val heroSubtitle =
+            when {
+              hasPro && entitlement.tier == EntitlementTier.LIFETIME -> strings.websiteLifetimeBadge
+              hasPro && entitlement.expiresAtEpochMs > 0L -> {
+                val rem =
+                  JalaliDateFormatter.formatRemainingDaysHours(
+                    entitlement.remainingMillis(),
+                    settings.language,
+                  )
+                val shortExp =
+                  JalaliDateFormatter.formatShortJalaliDate(
+                    entitlement.expiresAtEpochMs,
+                    settings.language,
+                  )
+                "$rem • $shortExp"
+              }
+              hasPro -> strings.proPlanSubtitle
+              else -> strings.freePlanSubtitle
+            }
           Surface(
             modifier =
               Modifier.fillMaxWidth()
@@ -166,24 +198,19 @@ fun SettingsScreen(
                 .testTag("setting_subscription_hero_card"),
             shape = RoundedCornerShape(style.cardCornerRadius),
             color =
-              if (hasPro) StatusMovingColor.copy(alpha = 0.14f)
+              if (hasPro) heroAccent.copy(alpha = 0.14f)
               else MaterialTheme.colorScheme.primaryContainer,
-            border =
-              BorderStroke(
-                1.5.dp,
-                if (hasPro) StatusMovingColor.copy(alpha = 0.55f)
-                else MaterialTheme.colorScheme.primary,
-              ),
+            border = BorderStroke(1.5.dp, heroAccent.copy(alpha = if (hasPro) 0.6f else 1f)),
           ) {
             Row(
-              modifier = Modifier.padding(16.dp),
+              modifier = Modifier.padding(metrics.cardPadding),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
               Icon(
                 imageVector = Icons.Filled.WorkspacePremium,
                 contentDescription = strings.subscriptionCardTitle,
-                tint = if (hasPro) StatusMovingColor else MaterialTheme.colorScheme.primary,
+                tint = heroAccent,
                 modifier = Modifier.size(30.dp),
               )
               Column(modifier = Modifier.weight(1f)) {
@@ -194,7 +221,7 @@ fun SettingsScreen(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                  text = if (hasPro) strings.proPlanSubtitle else strings.freePlanSubtitle,
+                  text = heroSubtitle,
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

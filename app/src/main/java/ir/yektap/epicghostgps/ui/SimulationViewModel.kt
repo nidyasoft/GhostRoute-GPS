@@ -13,11 +13,15 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import ir.yektap.epicghostgps.AppContainer
 import ir.yektap.epicghostgps.billing.ChannelConfig
+import ir.yektap.epicghostgps.billing.ElmCrlResult
 import ir.yektap.epicghostgps.billing.ElmDeviceFingerprint
 import ir.yektap.epicghostgps.billing.ElmLicenseGateway
+import ir.yektap.epicghostgps.billing.ElmTransferResult
+import ir.yektap.epicghostgps.billing.ElmUpdateResult
 import ir.yektap.epicghostgps.billing.ElmWebsiteResult
 import ir.yektap.epicghostgps.billing.EntitlementRepository
 import ir.yektap.epicghostgps.billing.EntitlementState
+import ir.yektap.epicghostgps.billing.HwmClockGuard
 import ir.yektap.epicghostgps.billing.OnboardingState
 import ir.yektap.epicghostgps.billing.PoolakeyBillingManager
 import ir.yektap.epicghostgps.billing.ProFeatureGate
@@ -505,36 +509,174 @@ class SimulationViewModel(
   fun getDeviceFingerprint(context: Context): String = ElmDeviceFingerprint.compute(context)
 
   suspend fun activateWebsiteLicense(context: Context, licenseKey: String): ElmWebsiteResult {
-    val result = elmGateway.activateWebsiteLicense(ElmDeviceFingerprint.compute(context), licenseKey)
-    if (result is ElmWebsiteResult.Success) {
-      entitlementRepository.persistVerifiedEntitlement(
-        tier = result.tier,
-        skuId = ChannelConfig.elmProductSlug,
-        orderId = licenseKey.trim(),
-        purchaseToken = null,
-        offlineGraceUntilMs = result.expiresAtMs ?: 0L,
-        elmTokenPayload = result.tokenPayload,
-        elmTokenSignature = result.tokenSignature,
+    if (!ChannelConfig.isDirectWebsiteChannel) {
+      return ElmWebsiteResult.Error(
+        code = "wrong_channel",
+        message = "Website license activation is only available in DIRECT_WEBSITE builds.",
       )
+    }
+    entitlementRepository.updateRuntimeStatus { it.copy(isBusy = true, lastError = null) }
+    val result =
+      elmGateway.activateWebsiteLicense(
+        deviceId = ElmDeviceFingerprint.compute(context),
+        licenseKey = licenseKey,
+      )
+    when (result) {
+      is ElmWebsiteResult.Success -> {
+        entitlementRepository.persistAppHubLicense(result.license)
+        entitlementRepository.updateRuntimeStatus {
+          it.copy(isBusy = false, lastError = null, lastSyncStatus = "فعال و تاییدشده")
+        }
+      }
+      is ElmWebsiteResult.Error -> {
+        if (result.isRevoked) {
+          entitlementRepository.markRevoked(result.message)
+        } else if (result.isClockTampered) {
+          entitlementRepository.markClockTampered(
+            result.message,
+            entitlementState.value.hwmFloorTsSec,
+          )
+        }
+        entitlementRepository.updateRuntimeStatus { it.copy(isBusy = false, lastError = result.message) }
+      }
     }
     return result
   }
 
-  suspend fun startWebsiteTrial(context: Context): ElmWebsiteResult {
-    val result = elmGateway.startWebsiteTrial(ElmDeviceFingerprint.compute(context))
-    if (result is ElmWebsiteResult.Success) {
-      entitlementRepository.persistVerifiedEntitlement(
-        tier = result.tier,
-        skuId = "elm_trial",
-        orderId = null,
-        purchaseToken = null,
-        offlineGraceUntilMs =
-          result.expiresAtMs ?: (System.currentTimeMillis() + ChannelConfig.OFFLINE_GRACE_MILLIS),
-        elmTokenPayload = result.tokenPayload,
-        elmTokenSignature = result.tokenSignature,
+  /**
+   * Checks license heartbeat/verify, signed CRL, and APK updates for DIRECT_WEBSITE channel.
+   * When [force] is false, skips network calls if last check occurred within 24 hours.
+   */
+  suspend fun refreshWebsiteStatus(context: Context, force: Boolean = false): String? {
+    if (!ChannelConfig.isDirectWebsiteChannel) return null
+    val cached = entitlementRepository.getCachedRecord()
+    val nowMs = System.currentTimeMillis()
+    val lastCheckMs = maxOf(cached.lastVerifiedEpochMs, cached.lastCrlCheckEpochMs)
+    if (!force && lastCheckMs > 0L && (nowMs - lastCheckMs) < ChannelConfig.AUTO_REFRESH_INTERVAL_MS) {
+      return null
+    }
+
+    val hwmEval =
+      HwmClockGuard.evaluate(
+        clientNowEpochSec = nowMs / 1000L,
+        storedHwmEpochSec = cached.hwmFloorTsSec,
+      )
+    if (hwmEval.isTampered && !force) {
+      entitlementRepository.markClockTampered(
+        "تغییر ساعت دستگاه شناسایی شد. ساعت گوشی را روی خودکار قرار دهید.",
+        hwmEval.nextHwmSec,
       )
     }
-    return result
+
+    entitlementRepository.updateRuntimeStatus { it.copy(isBusy = true, lastError = null) }
+    var feedback: String? = null
+    val deviceId = ElmDeviceFingerprint.compute(context)
+
+    // 1. Verify / Heartbeat active license if present
+    val storedKeyOrSerial = cached.licenseKeyRaw ?: cached.licenseSerial
+    if (!storedKeyOrSerial.isNullOrBlank()) {
+      when (
+        val verifyRes =
+          elmGateway.heartbeatWebsiteLicense(
+            deviceId = deviceId,
+            licenseKeyOrSerial = storedKeyOrSerial,
+            clientTsSec = nowMs / 1000L,
+          )
+      ) {
+        is ElmWebsiteResult.Success -> {
+          entitlementRepository.persistAppHubLicense(verifyRes.license)
+          feedback = "وضعیت لایسنس با سرور yektap.ir به‌روزرسانی شد."
+        }
+        is ElmWebsiteResult.Error -> {
+          when {
+            verifyRes.isRevoked -> {
+              entitlementRepository.markRevoked(verifyRes.message)
+              feedback = verifyRes.message
+            }
+            verifyRes.isExpired -> {
+              entitlementRepository.clearWebsiteLicense()
+              entitlementRepository.updateRuntimeStatus { it.copy(lastError = verifyRes.message) }
+              feedback = verifyRes.message
+            }
+            verifyRes.isClockTampered -> {
+              entitlementRepository.markClockTampered(verifyRes.message, cached.hwmFloorTsSec)
+              feedback = verifyRes.message
+            }
+            else -> {
+              // Offline or transient error: keep offline grace cache intact
+              feedback = verifyRes.message
+              entitlementRepository.updateRuntimeStatus { it.copy(lastError = verifyRes.message) }
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Fetch Signed CRL
+    when (val crlRes = elmGateway.fetchSignedCrl()) {
+      is ElmCrlResult.Success -> {
+        entitlementRepository.recordCrlCheckTimestamp(nowMs)
+        val serial = entitlementState.value.licenseSerial
+        if (!serial.isNullOrBlank() && serial in crlRes.revokedSerials) {
+          entitlementRepository.markRevoked(
+            "این لایسنس در لیست ابطال امضاشده (Signed CRL) قرار گرفته است."
+          )
+        }
+      }
+      is ElmCrlResult.Error -> Unit
+    }
+
+    // 3. Check DIRECT_WEBSITE APK updates
+    when (val updRes = elmGateway.checkForUpdates(channel = "DIRECT_WEBSITE")) {
+      is ElmUpdateResult.Success -> {
+        val info = updRes.updateInfo
+        entitlementRepository.updateRuntimeStatus {
+          it.copy(pendingUpdate = if (info.updateAvailable) info else null)
+        }
+      }
+      is ElmUpdateResult.Error -> Unit
+    }
+
+    entitlementRepository.updateRuntimeStatus {
+      it.copy(isBusy = false, lastSyncStatus = feedback ?: it.lastSyncStatus)
+    }
+    return feedback
+  }
+
+  suspend fun unbindCurrentWebsiteDevice(context: Context): ElmTransferResult {
+    if (!ChannelConfig.isDirectWebsiteChannel) {
+      return ElmTransferResult.Error("wrong_channel", "Only available in DIRECT_WEBSITE builds.")
+    }
+    val cached = entitlementRepository.getCachedRecord()
+    val keyOrSerial = cached.licenseKeyRaw ?: cached.licenseSerial
+    if (keyOrSerial.isNullOrBlank()) {
+      return ElmTransferResult.Error("no_license", "لایسنس فعالی روی این دستگاه ثبت نشده است.")
+    }
+    entitlementRepository.updateRuntimeStatus { it.copy(isBusy = true, lastError = null) }
+    val res =
+      elmGateway.unbindDevice(
+        deviceId = ElmDeviceFingerprint.compute(context),
+        licenseKeyOrSerial = keyOrSerial,
+      )
+    when (res) {
+      is ElmTransferResult.Success -> {
+        entitlementRepository.clearWebsiteLicense()
+        entitlementRepository.updateRuntimeStatus {
+          it.copy(isBusy = false, lastSyncStatus = "دستگاه با موفقیت آزاد شد.")
+        }
+      }
+      is ElmTransferResult.Error -> {
+        entitlementRepository.updateRuntimeStatus { it.copy(isBusy = false, lastError = res.message) }
+      }
+    }
+    return res
+  }
+
+  fun dismissOptionalUpdate() {
+    entitlementRepository.updateRuntimeStatus { current ->
+      if (current.pendingUpdate?.forceUpdate == true) current
+      else current.copy(pendingUpdate = null)
+    }
   }
 
   private fun updateRoutePoints(points: List<RoutePoint>, source: RouteSource) {
